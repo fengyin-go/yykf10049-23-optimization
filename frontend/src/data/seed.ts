@@ -1,4 +1,5 @@
 import type { EntryRow } from './types'
+import type { PhotoGroupPlan } from '@/domain/photo-workflow'
 
 // 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
 export const SEED_ROWS: Record<string, EntryRow[]> = {
@@ -152,6 +153,32 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "拍摄方位": "现场拍照样例3",
       "负责人": "现场拍照样例3",
       "附注": "现场拍照样例3"
+    },
+    {
+      // P20 场景：更早录下但还在暂存、尚未提交的第一张局部照（步骤④中断恢复后仍可续验）。
+      "id": 4,
+      "status": "草稿",
+      "pending": true,
+      "abnormal": false,
+      "照片编号": "P20",
+      "拍摄时间": "2026-12-03",
+      "拍摄对象": "P20 露头岩脉局部（早前录下）",
+      "拍摄方位": "局部照（岩脉细节）",
+      "负责人": "经办林岭",
+      "附注": "更早录下但没交的 P20 局部照，仍在暂存，可续交续验",
+      "组编号": "P20",
+      "角度": "detail",
+      "角度名称": "局部照",
+      "附件名": "P20-detail-earlier.jpg",
+      "附件指纹": "seed-p20-detail-earlier-a",
+      "附件预览": "",
+      "交付状态": "暂存",
+      "同号序号": 1,
+      "同号内容版本": "V1",
+      "同号不同内容": "",
+      "续凭凭据号": "",
+      "关联补角请求": "",
+      "登记时间": "2026-12-03T16:20:00.000Z"
     }
   ],
   "route": [
@@ -760,6 +787,69 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "构造特征": "地质素描样例3",
       "负责人": "地质素描样例3",
       "附注": "地质素描样例3"
+    },
+    {
+      // P20 原组地质素描：照片领用清单与素描待办都围绕这一条办理。
+      "id": 4,
+      "status": "待确认",
+      "pending": true,
+      "abnormal": false,
+      "素描编号": "P20",
+      "素描对象": "P20 采样点地质剖面",
+      "岩石类型": "灰岩与页岩互层",
+      "构造特征": "层理近水平，东侧见侧向露头与岩脉",
+      "负责人": "地质素描员周岚",
+      "附注": "P20 原组素描，凭照片验收凭据领用整体照、侧向照与局部细节照",
+      "组编号": "P20",
+      "照片待办": ""
     }
   ],
+}
+
+/** P20 照片组的角度计划：整体照、侧向照为必交位置，局部/细节照可多张补录。 */
+export const P20_PHOTO_GROUP: PhotoGroupPlan = {
+  code: "P20",
+  name: "P20 采样点照片组（原组）",
+  sketchNumber: "P20",
+  subject: "P20 采样点地质露头",
+  angles: [
+    {
+      key: "overall",
+      name: "整体照",
+      orientation: "正面全景",
+      subject: "P20 地质露头整体",
+      required: true,
+      hint: "同组原片·整体",
+    },
+    {
+      key: "side",
+      name: "侧向照",
+      orientation: "东侧侧向",
+      subject: "P20 地质露头侧向",
+      required: true,
+      hint: "同组原片·侧向",
+    },
+    {
+      key: "detail",
+      name: "局部照",
+      orientation: "局部特写",
+      subject: "P20 露头局部与细节",
+      required: false,
+      repeatable: true,
+      hint: "细节照，可多张；同编号不同内容各自待验",
+    },
+  ],
+  createdAt: "2026-12-03T09:00:00.000Z",
+  updatedAt: "2026-12-03T09:00:00.000Z",
+}
+
+/**
+ * 照片协同工作流的持久化分区（与模块行同处 field-sampler:entries blob）。
+ * 采用台账另有独立键 field-sampler:photo-adoptions，便于兼容历史采用记录。
+ */
+export const PHOTO_WORKFLOW_SEED: Record<string, unknown> = {
+  photo_groups: [P20_PHOTO_GROUP],
+  photo_credentials: [],
+  photo_angle_requests: [],
+  sketch_photo_sync: {},
 }

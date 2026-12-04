@@ -135,3 +135,31 @@ export function loadOverview(): OverviewResult {
   ]
   return { cards, modules }
 }
+
+// 现场拍照 × 地质素描协同工作流统一从本地服务入口转出，页面与验收脚本都走这里。
+export {
+  adoptPhoto,
+  confirmPhotoRecord,
+  getAdoptions,
+  getAngleRequests,
+  getCredentials,
+  getGroups,
+  getWorkflowSnapshot,
+  intakePhoto,
+  readAttachment,
+  recoverWorkflow,
+  requestAngle,
+  resetPhotoScenario,
+  submitPhotoRecord,
+  syncAllSketchTodos,
+  ADOPTION_KEY,
+} from './photo-workflow'
+export type {
+  AdoptInput,
+  AdoptResult,
+  AngleRequestInput,
+  IntakeResult,
+  SketchSyncState,
+  WorkflowSnapshot,
+} from './photo-workflow'
+export * as photoWorkflowDomain from '@/domain/photo-workflow'

@@ -72,3 +72,34 @@ npm run build
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
 - 想回到初始数据：清掉浏览器里 `field-sampler:entries` 这一项，或调用 `resetModule(模块)`。
+
+## 现场拍照 × 地质素描（P20 照片组协同）
+
+`/photo` 与 `/geo_desc` 使用专用工作台（`PhotoWorkbenchView.vue` /
+`GeoDescWorkbenchView.vue`），业务规则在 `src/domain/photo-workflow.ts`，读写入口在
+`src/api/photo-workflow.ts`（也从 `api/local-service.ts` 转出）。
+
+- **照片组与角度位置**：种子内置 `P20` 原组，必交位置为「整体照」「侧向照」（各带约定
+  拍摄对象与方位），「局部照/细节照」可多张。未交付角度始终渲染预留空位；草稿/暂存角度
+  不计交付、不算采用。
+- **附件身份与去重**：附件按实际字节生成内容指纹。同一「照片编号 + 内容指纹」无论从组内
+  槽位还是登记弹窗重复提交，都只记一条并回执「只记一次」；同编号但内容不同时旧记录原样
+  保留，新内容作为独立变体进入「待确认」，绝不覆盖。
+- **验收凭据**：照片执行「照片确认」后签发稳定凭据号 `YP-<组>-<记录id>`（幂等），是素描
+  采用的依据；凭据与照片行一起持久化在 `field-sampler:entries` 的 `photo` /
+  `photo_credentials` 分区。
+- **采用台账与同步**：地质素描在 `/geo_desc` 的「照片领用清单」上对已验收凭据执行「采用
+  照片」，采用事实写入独立键 `field-sampler:photo-adoptions`（稳定 ID、幂等），并把各角度
+  状态同步到素描待办（`sketch_photo_sync` 分区与 `geo_desc` 行的「照片待办」字段）。关闭
+  浏览器重开或点「中断恢复 / 重新核对」后，已采用照片回到同一条采用事实，不会退回未确认。
+- **清单对账与历史兼容**：照片验收清单与素描领用清单由同一台账/凭据派生，`reconcileLists`
+  给出对得上的采用图片；恢复时宽容归一化旧键名、旧字段（如 `geoNo/photoNo/angle/imageHash`、
+  geo 行内嵌采用记录、主 blob 的 `photo_adoptions` 分区）。缺角请求可携带原凭据号
+  （`alongCredentialNo`）沿原图续验，补录后请求自动核销。
+- 页面上的关键钩子：`[data-testid="photo-group-P20"]`、`slot-P20-overall|side`、
+  `slot-file-/slot-submit-`、`detail-record-<id>`、`add-detail-P20`、
+  `intake-message`、`sketch-panel-P20`、`sketch-todo-P20`、
+  `sketch-requisition-P20`、`adopt-photo-<photoId>`、`adoption-record-<adoptionId>`、
+  `angle-request-<reqId>`。照片页底部「重置 P20 验收场景」可一键回到种子状态。
+- 页面上下文还暴露了 `window.__FIELD_SAMPLER__.photoWorkflow`，可供验收脚本直接核对
+  快照与动作结果。
